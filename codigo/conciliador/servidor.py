@@ -31,7 +31,8 @@ TETO_UPLOAD = 48 * 1024 * 1024
 
 
 class Sessao:
-    def __init__(self):
+    def __init__(self, livro=Livro):
+        self._Livro = livro                    # a nuvem troca por um livro so em memoria
         self.trava = threading.RLock()
         self.zerar()
 
@@ -39,13 +40,13 @@ class Sessao:
         self.lancs, self.tits, self.cands = [], [], []
         self.res = None
         self.cfg = Config()
-        self.livro = Livro("padrao")
+        self.livro = self._Livro("padrao")
         self.fontes = {}
 
     # ------------------------------------------------------------ carga
     def carregar(self, arquivos, caixa="padrao"):
         with self.trava:
-            self.livro = Livro(caixa)
+            self.livro = self._Livro(caixa)
             lancs, tits, fontes = [], [], {}
             pendentes = []
             for a in arquivos:
@@ -75,7 +76,7 @@ class Sessao:
 
     def exemplo(self, semente=7, n=45):
         with self.trava:
-            self.livro = Livro("exemplo")
+            self.livro = self._Livro("exemplo")
             self.lancs, self.tits, _ = gerar(semente, n)
             self.fontes = {
                 "extrato_exemplo.ofx": {"papel": "extrato", "formato": "OFX",
@@ -229,8 +230,8 @@ SESSAO = Sessao()
 
 # ---------------------------------------------------------------- exportar
 
-def exportar(tipo: str) -> tuple[str, str]:
-    s = SESSAO.instantaneo()
+def exportar(tipo: str, sessao=None) -> tuple[str, str]:
+    s = (sessao or SESSAO).instantaneo()
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
     hoje = date.today().isoformat()
@@ -283,6 +284,9 @@ class Alca(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def sessao(self):
+        return SESSAO
+
     def _envia(self, corpo: bytes, tipo="application/json; charset=utf-8", extra=None):
         self.send_response(200)
         self.send_header("Content-Type", tipo)
@@ -310,10 +314,10 @@ class Alca(BaseHTTPRequestHandler):
             html = (AQUI / "web" / "interface.html").read_bytes()
             return self._envia(html, "text/html; charset=utf-8")
         if u.path == "/api/estado":
-            return self._json(SESSAO.instantaneo())
+            return self._json(self.sessao().instantaneo())
         if u.path.startswith("/api/exportar/"):
             try:
-                nome, corpo = exportar(u.path.rsplit("/", 1)[1].replace(".csv", ""))
+                nome, corpo = exportar(u.path.rsplit("/", 1)[1].replace(".csv", ""), self.sessao())
             except Exception as e:
                 return self._json({"erro": str(e)}, 400)
             return self._envia(
@@ -334,21 +338,21 @@ class Alca(BaseHTTPRequestHandler):
             return self._json({"erro": "json inválido"}, 400)
         try:
             if u.path == "/api/carregar":
-                return self._json(SESSAO.carregar(corpo["arquivos"],
+                return self._json(self.sessao().carregar(corpo["arquivos"],
                                                   corpo.get("caixa", "padrao")))
             if u.path == "/api/exemplo":
-                return self._json(SESSAO.exemplo(int(corpo.get("semente", 7)),
+                return self._json(self.sessao().exemplo(int(corpo.get("semente", 7)),
                                                  int(corpo.get("n", 45))))
             if u.path == "/api/decidir":
-                return self._json(SESSAO.decidir(corpo["vinculo"], corpo["acao"]))
+                return self._json(self.sessao().decidir(corpo["vinculo"], corpo["acao"]))
             if u.path == "/api/aprovar-tudo":
-                return self._json(SESSAO.aprovar_tudo())
+                return self._json(self.sessao().aprovar_tudo())
             if u.path == "/api/desfazer":
-                return self._json(SESSAO.desfazer(corpo["vinculo"]))
+                return self._json(self.sessao().desfazer(corpo["vinculo"]))
             if u.path == "/api/rotular":
-                return self._json(SESSAO.rotular_sobra(corpo["chave"], corpo["rotulo"]))
+                return self._json(self.sessao().rotular_sobra(corpo["chave"], corpo["rotulo"]))
             if u.path == "/api/ajustar":
-                return self._json(SESSAO.ajustar(corpo.get("cfg", {})))
+                return self._json(self.sessao().ajustar(corpo.get("cfg", {})))
         except Exception as e:
             import traceback
             traceback.print_exc()

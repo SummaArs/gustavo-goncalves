@@ -1,6 +1,6 @@
 # Gustavo Gonçalves
 
-Tenho 18 anos e trabalho com automação de processos em empresas, na AIRBPO. Na prática eu pego um processo que hoje roda na mão, em planilha ou no grito, e transformo em sistema. Pode ser financeiro, fiscal, estoque, cadastro, atendimento, o que aparecer.
+Tenho 18 anos e trabalho com automação de processos em empresas, na IMCORPTEC. Também faço um tecnólogo em inteligência artificial, que termino no fim de 2027. Na prática eu pego um processo que hoje roda na mão, em planilha ou no grito, e transformo em sistema. Pode ser financeiro, fiscal, estoque, cadastro, atendimento, o que aparecer.
 
 Minha base é matemática de algoritmos. Não sou dev de servidor de formação, aprendi construindo. Por isso tudo que eu faço tem uma regra que eu não abro mão: só digo que está pronto quando consigo provar em número. Isso quer dizer rodar milhares de tentativas tentando quebrar o sistema e plantar bug de propósito pra ver se a prova pega.
 
@@ -8,7 +8,9 @@ Esse repositório é meu currículo vivo. Cada projeto que eu fizer daqui pra fr
 
 ## Alguns números
 
-- Mais de 40 projetos entre junho e novembro de 2026, de integração com ERP até pesquisa de IA.
+- Mais de 50 projetos entre junho e dezembro de 2026, de integração com ERP até pesquisa de IA.
+- Um conceito de casa do cliente (sistema na nuvem da própria empresa, a gente só administra e cuida) levado até funcionar, com o custo de 10 usuários medido caindo de R$ 461 pra R$ 75 por mês.
+- Frente de caixa com Pix real em produção e testes de fogo de 3 vezes 600 cenários antes de liberar.
 - Implantação de ERP de uma locadora: 4.484 produtos e 13.089 unidades em estoque, conferidos relendo o sistema, 0 divergências.
 - Conciliação bancária com precisão 1,0000 em 2.200 cenários simulados, porque o sistema só decide o que é certeza e manda o resto pra uma pessoa.
 - Motor fiscal conferido contra 5.579 notas reais: 14.272 itens com CFOP, CST, base e alíquota batendo em 100%. A conferência ainda achou um erro do emissor do próprio cliente.
@@ -35,7 +37,8 @@ Esse repositório é meu currículo vivo. Cada projeto que eu fizer daqui pra fr
 6. [Auditoria e BI](projetos/06-auditoria-bi.md): auditoria de importação, contrato contra nota fiscal, portal de RH
 7. [Ferramentas pessoais](projetos/07-ferramentas-pessoais.md): transcrição local, segundo cérebro, backup
 8. [Comercial](projetos/08-comercial.md): site de funil e formulário de venda
+9. [A casa do cliente](projetos/09-casa-do-cliente.md): o sistema mora na nuvem do cliente, a gente só administra e cuida
 
 ## Stack
 
-Python só com a biblioteca padrão sempre que dá, porque cada dependência é uma coisa a mais pra quebrar de madrugada. JavaScript e Node quando a plataforma pede. SQLite, MongoDB, HTML e CSS na mão, Chrome extensions, Apps Script, Odoo, APIs de ERP (principalmente Omie), Monday, Fly.io, Ollama pra IA local.
+Python só com a biblioteca padrão sempre que dá, porque cada dependência é uma coisa a mais pra quebrar de madrugada. JavaScript e Node quando a plataforma pede. SQLite, MongoDB, HTML e CSS na mão, Chrome extensions, Apps Script, Odoo, APIs de ERP (principalmente Omie), Monday, Google Cloud (Cloud Run, Secret Manager, Monitoring), Postgres, Fly.io, Ollama pra IA local e Gemini no Vertex.

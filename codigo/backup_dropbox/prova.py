@@ -9,6 +9,7 @@ Invariantes (o que NUNCA pode acontecer):
   I6 bundle do repositório não clona ou perde commit
   I7 --conferir não acusa um arquivo corrompido no destino
   I8 pasta sem permissão de leitura some do backup sem erro (o os.walk engole por padrão)
+  I9 transcrição do Claude (.jsonl em .claude/projects, history.jsonl) aparece no destino
 """
 import hashlib, os, random, shutil, subprocess, sys, tempfile
 
@@ -38,12 +39,21 @@ def tentativa(rng, script, tmp):
             open(p, 'wb').write(os.urandom(rng.choice([0, 1, 100, 70000])))
     if rng.random() < .3:
         os.symlink('/etc/hosts', os.path.join(fonte, 'link'))
+    trs = [os.path.join(fonte, '.claude', 'projects', 'p', 's.jsonl'), os.path.join(fonte, '.claude', 'history.jsonl'),
+           os.path.join(fonte, '.claude', 'projects', 'p', 's', 'subagents', 'a.jsonl')]
+    mem = os.path.join(fonte, '.claude', 'projects', 'p', 'memory', 'm.md')
+    for p in trs + [mem]:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'wb').write(os.urandom(rng.choice([1, 100])))
     roda(script, '--destino', dest, '--fontes', fonte, REPO)
     comuns = []
     for d, ds, fs in os.walk(fonte):
         ds[:] = [x for x in ds if x not in ('node_modules', '__pycache__', '.venv')]
-        comuns += [os.path.join(d, f) for f in fs if not SEG(f) and not os.path.islink(os.path.join(d, f))]
+        comuns += [os.path.join(d, f) for f in fs if not SEG(f) and not os.path.islink(os.path.join(d, f))
+                   and os.path.join(d, f) not in trs]
     alvo = lambda p: os.path.join(dest, 'fonte', os.path.relpath(p, fonte))
+    for p in trs:  # I9 transcrição do Claude não vai; a memória (.md ao lado) vai (coberta pelo I1)
+        if os.path.exists(alvo(p)): return f'I9 transcrição copiada: {p}'
     for p in comuns:
         if not os.path.exists(alvo(p)) or sha(p) != sha(alvo(p)): return f'I1 {p}'
     for d, ds, fs in os.walk(dest):
@@ -118,7 +128,8 @@ MUTANTES = [
     ('conferir cego', "ok = os.path.exists(dst) and sha(p) == sha(dst)", "ok = os.path.exists(dst)"),
     ('bundle só do HEAD', "'create', tmp, '--all'", "'create', tmp, 'HEAD'"),
     ('engole pasta ilegível', "os.walk(fonte, onerror=falhas.append)", "os.walk(fonte)"),
-    ('escapa do destino', "    nome = base.replace('/', '-').lstrip('.')", "    nome = os.path.relpath(fonte, H)"),
+    ('copia transcrição', "    return p.endswith('.jsonl') and", "    return False and p.endswith('.jsonl') and"),
+    ('escapa do destino',"    nome = base.replace('/', '-').lstrip('.')", "    nome = os.path.relpath(fonte, H)"),
 ]
 
 if __name__ == '__main__':

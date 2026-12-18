@@ -24,6 +24,10 @@ Fichas técnicas de uma agroindústria, onde a regra é que a estrutura do ERP �
 
 Também homologuei a central de outro time: 29 testes, idempotência sob 12 envios simultâneos, e 4 achados que ainda não estavam corrigidos, entre eles um pedido que travava em silêncio e ficava invisível no painel.
 
+## Backup do financeiro de um grupo de estacionamentos (dezembro)
+
+O cliente queria o histórico de contas a pagar e a receber de 32 empresas antes de limpar a base. A API estava bloqueada em todas. Fui pela tela, que era o caminho oficial, com uma regra: só valia se fosse mais rápido e mais preciso que uma pessoa. Um maestro abre as bases em paralelo dentro de uma aba só, exporta tudo e confere cada arquivo contra o rodapé da própria tela (contagem e 7 somas), com bug plantado acusado. A exclusão só acontece com a confirmação final, depois do backup conferido.
+
 ## O que eu levo disso
 
 Você não é o único autor do dado. Uma vez meu script filtrava pela própria chave de idempotência e não via 20 lançamentos feitos à mão na tela. O plano mostrou "0 movimentos" em produtos que tinham saldo, e executar assim teria dobrado 7.280 unidades. Não aconteceu porque todo script meu de escrita tem modo plano, e eu confiro o plano contra a fonte antes de gravar.

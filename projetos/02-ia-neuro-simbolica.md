@@ -29,3 +29,15 @@ Revisei um projeto de P&D de detecção de ataque por "queda de coerência" entr
 ## Agente de segurança local
 
 Um agente de segurança defensiva que conversa em português no terminal e roda até em PC fraco: detecta o hardware e, se não couber IA, funciona só com regra. A parte que eu mais gosto é a caixa-preta forense, um log que só cresce, encadeado por hash e selado com assinatura pós-quântica, que aponta a entrada exata que foi adulterada. Fui honesto na pesquisa: a primitiva já existe, o novo é a combinação offline.
+
+## IA local medida, não imaginada (novembro)
+
+Medi um modelo de 4 bilhões de parâmetros rodando no meu Mac. Deu 10 tokens por segundo, ocupou quase 3 GB e errou fato de domínio sem contexto. O pior foi o teste de cofre: coloquei uma chave falsa no prompt e uma injeção escondida num documento, e o modelo vazou a chave em 6 de 8 tentativas. Conclusão que virou regra: segredo nunca entra no modelo. Apaguei os modelos do Mac.
+
+## Autopiloto do financeiro (dezembro)
+
+A ideia é vender o mês fechado, não a ferramenta. O núcleo tem três garantias provadas: um verificador independente que barrou um motor mentiroso em 10 mil cenários com 0 lançamento errado (e achou um bug real, um certificado duplicado que lançava duas vezes); uma calibração estatística com sequência fixa e binomial exato, que diz quantos casos preciso ver antes de confiar; e uma definição formal de mês fechado, conferida contra o que o ERP marca como conciliado.
+
+## Cérebro artificial (pesquisa pessoal)
+
+Fora do trabalho eu pesquiso o SocietyBrain: um cérebro artificial com lobos especializados, um espaço onde eles competem por atenção, hormônios digitais que deixam o sistema mais ousado ou mais cauteloso e um motor de causa e efeito que descobre regras sozinho. Não é AGI. A lição foi que o sistema aprendeu a reagir bem muito antes de entender por quê. Escrevo sobre ele no meu blog.

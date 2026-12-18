@@ -41,3 +41,17 @@ Pediram pra medir se o emissor de notas da plataforma e o ERP aguentavam 300 mil
 Com várias centrais no ar, fiz duas ferramentas pra cuidar delas. Uma compara o contrato da plataforma entre versões e diz o que mudou antes de atualizar, falhando fechado. A lição que ela me deu: alarme só pro que a plataforma realmente lê, porque alarme falso ensina a ignorar o aviso. A outra é um painel local de comando que só lê as rotas públicas de saúde, porque dado de negócio é do cliente. A primeira versão desse painel eu publiquei na nuvem e apaguei no mesmo dia: rota sem `/api` devolvia a página com 200 e não provava nada.
 
 Também escrevi um compilador de intenção: uma especificação de 276 linhas vira 2.456 linhas de manifesto da plataforma.
+
+## Frente de caixa de uma rede de farmácias (dezembro)
+
+O gateway de pagamento virou frente de caixa. Cada vendedora gera o link de pagamento e manda pelo WhatsApp, o pedido anda de coluna no ERP sozinho, e o dinheiro em espécie entra no caixa do dia com contagem cega no fechamento. O contador confirmou a regra antes de eu escrever uma linha: antes da nota fiscal é adiantamento, depois é baixa normal. A nota sai na entrega.
+
+Provei com dinheiro de verdade: Pix pago em produção virou adiantamento recebido no ERP, e um sinal de R$ 1,00 virou pedido com 2 parcelas. No caminho o gateway bloqueou o nosso IP por 24 horas, duas vezes. A causa era minha: o sistema reconsultava o ambiente errado. Os testes de fogo finais rodaram 3 vezes 600 cenários e acharam 14 brechas, que eu fechei antes de liberar.
+
+## Central de projetos que virou produto
+
+A central que liga o CRM de projetos ao ERP da agência ficou boa o bastante pra deixar de ser de um cliente só. Ganhou nome próprio, marca, termo de uso sem promessa que não dá pra cumprir, e uma aba de treinamento em vídeo no lugar do tutorial.
+
+## EDI de pedidos com uma fábrica na Itália (em andamento)
+
+Importadora de peças com 11 pessoas no Brasil. O pedido de compra sai do ERP, vai pra matriz em formato EDI, volta a confirmação com prazo por item e depois a fatura de envio, que pode juntar itens de vários pedidos. Reaproveitei o laboratório de EDI que eu já tinha. O que mais me ensinou foi descobrir na reunião que o fluxo real era o contrário do que eu tinha provado antes.

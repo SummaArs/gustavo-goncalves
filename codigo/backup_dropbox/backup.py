@@ -14,7 +14,7 @@ Uso:  python3 backup.py                 (destino achado sozinho)
       python3 backup.py --conferir      (confere TODOS os arquivos por sha256)
       python3 backup.py --destino X --fontes A B   (usado pela prova)
 """
-import argparse, fcntl, hashlib, json, os, shutil, subprocess, sys, time
+import argparse, fcntl, hashlib, json, os, shutil, subprocess, sys, tempfile, time
 
 H = os.path.expanduser('~')
 FONTES = [H + '/Python', H + '/.claude', H + '/Documents/DEV']
@@ -31,6 +31,13 @@ PULA_ARQ = {'.DS_Store', '.credentials.json'}
 
 def eh_segredo(nome):
     return nome.startswith('.env') or nome.endswith(SEGREDO_EXT) or nome == '.credentials.json'
+
+
+def eh_transcricao(p):
+    """Conversa do Claude: não precisa de backup (decisão do Gustavo, 22/11/2026), é o maior
+    volume (~1 GB, a sessão ativa era recopiada a cada 2 min) e carrega segredo colado no chat.
+    Memória (.md) e skills continuam indo."""
+    return p.endswith('.jsonl') and ('/.claude/projects/' in p or p.endswith('/.claude/history.jsonl'))
 
 
 def acha_destino():
@@ -66,6 +73,8 @@ def varre(fonte):
             if eh_segredo(f):
                 segredos.append(p)
                 continue
+            if eh_transcricao(p):
+                continue
             arqs.append(p)
     return arqs, repos, segredos, falhas
 
@@ -75,6 +84,13 @@ def copia(src, dst):
     tmp = dst + '.copiando'
     shutil.copy2(src, tmp)
     os.replace(tmp, dst)  # quem olha o destino nunca vê arquivo pela metade
+
+
+def grava(dst, texto):
+    """Arquivo novo + renomear: nunca abre para escrita um arquivo que já existe no Dropbox."""
+    with open(dst + '.copiando', 'w') as f:
+        f.write(texto)
+    os.replace(dst + '.copiando', dst)
 
 
 VAZIO = hashlib.sha256(b'').hexdigest()
@@ -94,9 +110,8 @@ def faz_bundle(repo, dst):
         return r.stderr.strip()[-200:] or 'falhou'
     os.replace(tmp, dst)
     url = subprocess.run(['git', '-C', repo, 'remote', 'get-url', 'origin'], capture_output=True, text=True).stdout.strip()
-    with open(dst[:-len('.bundle')] + '.origem.txt', 'w') as f:
-        f.write(f'pasta original: {repo}\nremoto: {url or "(sem remoto)"}\n'
-                f'restaurar: git clone "{os.path.basename(dst)}" nome-da-pasta\n')
+    grava(dst[:-len('.bundle')] + '.origem.txt', f'pasta original: {repo}\nremoto: {url or "(sem remoto)"}\n'
+          f'restaurar: git clone "{os.path.basename(dst)}" nome-da-pasta\n')
     return None
 
 
@@ -118,14 +133,19 @@ def main():
     fontes = a.fontes or FONTES
     if not a.conferir:  # conferir só lê: não precisa (nem sempre pode) gravar no destino
         os.makedirs(destino, exist_ok=True)
-        trava = open(os.path.join(destino, '.trava'), 'w')
+        # trava LOCAL: arquivo existente dentro do Dropbox pode estar "só na nuvem" e abri-lo
+        # para escrita dá EDEADLK — foi isso que parou o backup de 17/11 a 22/11/2026.
+        trava = open(os.path.join(tempfile.gettempdir(), 'airbpo-backup.trava'), 'w')
         try:
             fcntl.flock(trava, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             sys.exit('outro backup já está rodando')
 
     est_p = os.path.join(destino, '_estado.json')
-    estado = json.load(open(est_p)) if os.path.exists(est_p) else {}
+    try:  # estado é só cache de bundle: ilegível (só na nuvem) = refazer bundles, não parar
+        estado = json.load(open(est_p)) if os.path.exists(est_p) else {}
+    except (OSError, ValueError):
+        estado = {}
     t0 = time.time()
     n = {'copiados': 0, 'iguais': 0, 'erros': 0, 'bundles': 0, 'bundles_iguais': 0, 'conferidos': 0, 'divergentes': 0}
     erros, todos_segredos = [], []
@@ -178,19 +198,18 @@ def main():
 
     if not a.conferir:
         json.dump(estado, open(est_p + '.tmp', 'w'), indent=1); os.replace(est_p + '.tmp', est_p)
-        with open(os.path.join(destino, '_SEGREDOS_NAO_COPIADOS.txt'), 'w') as f:
-            f.write('Estes arquivos têm chaves/senhas e NÃO foram copiados (de propósito).\n'
-                    'Se perder o Mac, recrie cada um a partir do painel do serviço.\n\n'
-                    + '\n'.join(sorted(todos_segredos)) + '\n')
-        shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'LEIA-ME.md'),
-                     os.path.join(destino, 'LEIA-ME.md'))
+        grava(os.path.join(destino, '_SEGREDOS_NAO_COPIADOS.txt'),
+              'Estes arquivos têm chaves/senhas e NÃO foram copiados (de propósito).\n'
+              'Se perder o Mac, recrie cada um a partir do painel do serviço.\n\n'
+              + '\n'.join(sorted(todos_segredos)) + '\n')
+        copia(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'LEIA-ME.md'),
+              os.path.join(destino, 'LEIA-ME.md'))
     resumo = (time.strftime('%Y-%m-%d %H:%M:%S') + f' destino={destino} ' +
               ' '.join(f'{k}={v}' for k, v in n.items()) + f' segredos_pulados={len(todos_segredos)} {time.time()-t0:.0f}s')
     print(resumo)
     for e in erros[:50]: print('  ', e)
     if not a.conferir:
-        with open(os.path.join(destino, '_ULTIMO_BACKUP.txt'), 'w') as f:
-            f.write(resumo + '\n' + '\n'.join(erros) + '\n')
+        grava(os.path.join(destino, '_ULTIMO_BACKUP.txt'), resumo + '\n' + '\n'.join(erros) + '\n')
     sys.exit(1 if n['erros'] or n['divergentes'] else 0)
 
 

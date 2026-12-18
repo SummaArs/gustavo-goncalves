@@ -2,8 +2,23 @@
 
 O mais recente fica em cima. Cada projeto novo ganha uma linha aqui e um trecho na pasta [projetos/](projetos/).
 
+## Dezembro de 2026
+
+- 18/12 Testes de fogo da frente de caixa: 3 vezes 600 cenários, 14 brechas achadas e fechadas.
+- 17/12 Frente de caixa da rede de farmácias: caixa por vendedora com contagem cega, nota na entrega.
+- 15/12 Backup do financeiro de 32 empresas pela tela, conferido contra o rodapé. Núcleo do autopiloto do financeiro com três garantias provadas.
+- 14/12 Adiantamento e sinal com dinheiro de verdade: Pix pago virou título recebido no ERP.
+- 11/12 Primeiro Pix real em produção. O gateway bloqueou nosso IP duas vezes; a causa era minha.
+- 05/12 Assistente de IA rodando no Google do próprio cliente, sem chave guardada. Acesso por área, sem perfil de administrador.
+- 04/12 Casa do cliente pronta pra auditoria: ensaio de restauração mensal, inventário de dependências, controles ISO 27001 e SOC 2.
+- 03/12 Começo do EDI de pedidos com uma fábrica na Itália.
+- 01/12 Custo da casa de 10 usuários de R$ 461 pra R$ 75 por mês, trocando relógio interno por pulso.
+
 ## Novembro de 2026
 
+- 28/11 Decidi que a casa do cliente tem estado final: terminar e congelar.
+- 27/11 Campo de provas de banco: Postgres destruído e restaurado, 300 ataques e 0 violações, prova de saída entre dois fornecedores.
+- 25/11 Medi IA local no Mac: vazou a chave em 6 de 8 testes. Segredo nunca entra no modelo. A central de projetos virou produto com nome próprio.
 - 16/11 Perdi código ao liberar espaço no disco. Recuperei 27 repositórios, a lixeira e 68 arquivos reconstruídos do histórico. Fiz o backup automático pro Dropbox da empresa (a cada 2 minutos) e este portfólio, que agora é público, com portão que barra dado de cliente.
 - 12/11 Portal de vendas B2B: protótipo aprovado e app iniciado na plataforma.
 - 10/11 Contas bancárias nas 3 bases das farmácias, 0 divergências.
